@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Profile</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Navigation -->
+    <nav class="navbar-horizontal">
+      <div class="logo">M.I.S.T</div>
+      <ul class="nav-links">
+        <li><a href="home.html">Home</a></li>
+        <li><a href="#">About</a></li>
+        <li><a href="logIn.html" class="btn-logout">Log Out</a></li>
+      </ul>
+    </nav>
+
+    <nav class="navbar-vertical">
+      <ul>
+        <li>
+          <a href="dashboard.html">
+            <img src="dashboard.png" alt="Dashboard" class="icon" />
+            <span class="link-text">Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="profile.html">
+            <img src="User.png" alt="Profile" class="icon" />
+            <span class="link-text">Profile</span>
+          </a>
+        </li>
+        <li>
+          <a href="settings.html">
+            <img src="settings.png" alt="Settings" class="icon" />
+            <span class="link-text">Settings</span>
+          </a>
+        </li>
+        <li>
+          <a href="premium.html">
+            <img src="premium.png" alt="Premium" class="icon" />
+            <span class="link-text">Premium</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <main class="main-content">
+      <!-- Profile Header -->
+      <div class="profile-section">
+        <div class="profile-cover"></div>
+        <div class="profile-details">
+          <img src="User.png" alt="Profile Picture" class="profile-avatar" />
+          <h1>John Doe</h1>
+          <p class="bio">Web Developer | UI/UX Enthusiast | Coffee Lover</p>
+        </div>
+      </div>
+
+      <!-- Create Post Section -->
+      <div class="create-post-card">
+        <h3>Create Post</h3>
+        <textarea
+          id="post-content"
+          placeholder="What's on your mind, John?"
+        ></textarea>
+        <div class="create-post-actions">
+          <button id="btn-post">Post</button>
+        </div>
+      </div>
+
+      <!-- User's Posts Feed -->
+      <div class="news-feed">
+        <article class="post">
+          <div class="post-header">
+            <img
+              src="https://via.placeholder.com/40"
+              alt="User"
+              class="profile-pic"
+            />
+            <div class="user-info">
+              <p class="user-name">John Doe</p>
+              <p class="post-timestamp">2 hours ago</p>
+            </div>
+          </div>
+          <div class="post-body">
+            <p>
+              Having a great time exploring the new features on this platform!
+              The UI is so clean. #webdev #uidesign
+            </p>
+            <img
+              src="https://via.placeholder.com/600x400"
+              alt="Post image"
+              class="post-image"
+            />
+          </div>
+          <div class="post-actions">
+            <button>Like</button>
+            <button>Comment</button>
+            <button>Share</button>
+          </div>
+          <div class="comments-container">
+            <div class="comment">
+              <strong>Jane Smith</strong>
+              <p>Looks amazing!</p>
+            </div>
+          </div>
+          <form class="comment-form">
+            <label class="attach-btn" title="Attach a photo">
+              <input type="file" name="comment-file" accept="image/*" hidden />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+            </label>
+            <input name="comment-text" placeholder="Write a comment..." />
+            <button type="submit">Post</button>
+          </form>
+        </article>
+      </div>
+    </main>
+
+    <script type="module">
+      // Import the functions you need from the SDKs you need
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+      import {
+        getStorage,
+        ref,
+        uploadBytes,
+        getDownloadURL,
+      } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
+      import {
+        getFirestore,
+        collection,
+        addDoc,
+        serverTimestamp,
+        query,
+        where,
+        orderBy,
+        onSnapshot,
+        deleteDoc,
+        doc,
+        collectionGroup,
+      } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+      // Your web app's Firebase configuration
+      // PASTE YOUR CONFIG HERE FROM STEP 1
+      const firebaseConfig = {
+        apiKey: "AIzaSyBHX9E7Lc3Am2oFhCGK1LutRVLFzw3wIKU",
+        authDomain: "mist-4b6e6.firebaseapp.com",
+        projectId: "mist-4b6e6",
+        storageBucket: "mist-4b6e6.firebasestorage.app",
+        messagingSenderId: "618247500500",
+        appId: "1:618247500500:web:4edef8fb18f106e3650141",
+        measurementId: "G-SXDDD42PRG",
+      };
+
+      // Initialize Firebase
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      const storage = getStorage(app);
+
+      // Logic to Create a Post
+      document
+        .getElementById("btn-post")
+        .addEventListener("click", async () => {
+          const content = document.getElementById("post-content").value;
+
+          if (content.trim() === "") {
+            alert("Please write something first!");
+            return;
+          }
+
+          try {
+            await addDoc(collection(db, "posts"), {
+              content: content,
+              author: "John Doe", // Hardcoded for now
+              timestamp: serverTimestamp(),
+              likes: 0,
+            });
+
+            document.getElementById("post-content").value = ""; // Clear the box
+            alert("Post shared successfully!");
+          } catch (e) {
+            console.error("Error adding document: ", e);
+            alert("Error posting. Check console.");
+          }
+        });
+
+      // Logic to Display User's Posts
+      const feedContainer = document.querySelector(".news-feed");
+      let allCommentsByPost = {};
+      const expandedPosts = new Set();
+
+      const q = query(
+        collection(db, "posts"),
+        where("author", "==", "John Doe"),
+        orderBy("timestamp", "desc"),
+      );
+
+      function renderComments(postId, comments, container) {
+        // Update comment count on button
+        const postElement = container.closest(".post");
+        if (postElement) {
+          const count = comments ? comments.length : 0;
+          const commentBtn = postElement.querySelectorAll(
+            ".post-actions button",
+          )[1];
+          if (commentBtn) commentBtn.innerText = `Comment (${count})`;
+        }
+
+        container.innerHTML = "";
+        if (!comments || comments.length === 0) return;
+
+        const isExpanded = expandedPosts.has(postId);
+
+        if (isExpanded) {
+          comments.forEach((c) => {
+            const el = document.createElement("div");
+            el.classList.add("comment");
+            const attachment = c.attachmentUrl
+              ? `<br><img src="${c.attachmentUrl}" style="max-width: 200px; border-radius: 8px; margin-top: 5px;">`
+              : "";
+            el.innerHTML = `<strong>${c.author}</strong> <p>${c.text}</p>${attachment}`;
+            container.appendChild(el);
+          });
+
+          const hideBtn = document.createElement("div");
+          hideBtn.innerText = "Hide comments";
+          hideBtn.style.cssText =
+            "cursor: pointer; color: #666; font-size: 0.9rem; margin-top: 5px;";
+          hideBtn.onclick = () => {
+            expandedPosts.delete(postId);
+            renderComments(postId, comments, container);
+          };
+          container.appendChild(hideBtn);
+        } else {
+          // Preview mode: Show "View all" if multiple, and the last comment
+          if (comments.length > 1) {
+            const viewAllBtn = document.createElement("div");
+            viewAllBtn.innerText = `View all ${comments.length} comments`;
+            viewAllBtn.style.cssText =
+              "cursor: pointer; color: #666; font-size: 0.9rem; margin-bottom: 5px;";
+            viewAllBtn.onclick = () => {
+              expandedPosts.add(postId);
+              renderComments(postId, comments, container);
+            };
+            container.appendChild(viewAllBtn);
+          }
+
+          // Show the latest comment (last in the array since we order by asc)
+          const lastComment = comments[comments.length - 1];
+          const el = document.createElement("div");
+          el.classList.add("comment");
+          const attachment = lastComment.attachmentUrl
+            ? `<br><img src="${lastComment.attachmentUrl}" style="max-width: 200px; border-radius: 8px; margin-top: 5px;">`
+            : "";
+          el.innerHTML = `<strong>${lastComment.author}</strong> <p>${lastComment.text}</p>${attachment}`;
+          container.appendChild(el);
+        }
+      }
+
+      onSnapshot(q, (snapshot) => {
+        feedContainer.innerHTML = "";
+
+        if (snapshot.empty) {
+          feedContainer.innerHTML =
+            "<p style='text-align:center; color:#666;'>No posts yet.</p>";
+          return;
+        }
+
+        snapshot.forEach((doc) => {
+          const post = doc.data();
+          const date = post.timestamp
+            ? new Date(post.timestamp.toDate()).toLocaleString()
+            : "Just now";
+
+          const postHTML = `
+            <article class="post">
+              <div class="post-header">
+                <img src="https://via.placeholder.com/40" alt="User" class="profile-pic" />
+                <div class="user-info">
+                  <p class="user-name">${post.author}</p>
+                  <p class="post-timestamp">${date}</p>
+                </div>
+              </div>
+              <div class="post-body">
+                <p>${post.content}</p>
+              </div>
+              <div class="post-actions">
+                <button>Like (${post.likes || 0})</button>
+                <button>Comment</button>
+                <button>Share</button>
+                <button class="btn-delete" data-id="${doc.id}" style="color: red;">Delete</button>
+              </div>
+              <div class="comments-container">
+                <!-- Comments will be loaded here -->
+              </div>
+              <form class="comment-form">
+                <label class="attach-btn" title="Attach a photo">
+                  <input type="file" name="comment-file" accept="image/*" hidden />
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                </label>
+                <input name="comment-text" placeholder="Write a comment..." />
+                <button type="submit">Post</button>
+              </form>
+            </article>
+          `;
+          feedContainer.innerHTML += postHTML;
+        });
+
+        // Re-render comments for posts after feed update
+        document.querySelectorAll(".post").forEach((postElement) => {
+          // For profile page, we need to find the delete button to get the ID, or store it on the article
+          // The current template doesn't put data-id on the article, but on the delete button.
+          // Let's grab it from the delete button.
+          const deleteBtn = postElement.querySelector(".btn-delete");
+          if (deleteBtn) {
+            const postId = deleteBtn.getAttribute("data-id");
+            // Add data-post-id to the article for easier access
+            postElement.dataset.postId = postId;
+            const container = postElement.querySelector(".comments-container");
+            renderComments(postId, allCommentsByPost[postId], container);
+          }
+        });
+      });
+
+      // Listen for all comments
+      onSnapshot(
+        query(collectionGroup(db, "comments"), orderBy("timestamp", "asc")),
+        (commentsSnapshot) => {
+          allCommentsByPost = {};
+          commentsSnapshot.forEach((doc) => {
+            if (doc.ref.parent.parent) {
+              const postId = doc.ref.parent.parent.id;
+              if (!allCommentsByPost[postId]) allCommentsByPost[postId] = [];
+              allCommentsByPost[postId].push(doc.data());
+            }
+          });
+
+          document.querySelectorAll(".post").forEach((postElement) => {
+            const postId = postElement.dataset.postId;
+            if (postId) {
+              const container = postElement.querySelector(
+                ".comments-container",
+              );
+              renderComments(postId, allCommentsByPost[postId], container);
+            }
+          });
+        },
+      );
+
+      // Logic to Delete Post & Handle Comments
+      feedContainer.addEventListener("click", async (e) => {
+        // Delete Post
+        if (e.target.classList.contains("btn-delete")) {
+          const postId = e.target.getAttribute("data-id");
+          if (confirm("Are you sure you want to delete this post?")) {
+            try {
+              await deleteDoc(doc(db, "posts", postId));
+            } catch (error) {
+              console.error("Error deleting post:", error);
+              alert("Failed to delete post.");
+            }
+          }
+        }
+
+        // Expand Comments
+        if (
+          e.target.tagName === "BUTTON" &&
+          e.target.innerText.includes("Comment")
+        ) {
+          const postElement = e.target.closest(".post");
+          if (postElement) {
+            const postId = postElement.dataset.postId;
+            if (expandedPosts.has(postId)) {
+              expandedPosts.delete(postId);
+            } else {
+              expandedPosts.add(postId);
+              const input = postElement.querySelector(
+                "input[name='comment-text']",
+              );
+              if (input) input.focus();
+            }
+            const container = postElement.querySelector(".comments-container");
+            renderComments(postId, allCommentsByPost[postId], container);
+          }
+        }
+      });
+
+      // Handle Comment Submission
+      feedContainer.addEventListener("submit", async (e) => {
+        if (e.target.matches(".comment-form")) {
+          e.preventDefault();
+          const postElement = e.target.closest(".post");
+          const postId = postElement.dataset.postId;
+          const commentInput = e.target.querySelector(
+            "input[name='comment-text']",
+          );
+          const fileInput = e.target.querySelector(
+            "input[name='comment-file']",
+          );
+          const commentText = commentInput.value;
+          const file = fileInput.files[0];
+
+          if (!commentText.trim() && !file) return;
+
+          expandedPosts.add(postId);
+
+          try {
+            let attachmentUrl = null;
+            if (file) {
+              if (file.size > 25 * 1024 * 1024) {
+                alert("File is too large. Maximum size is 25MB.");
+                return;
+              }
+              const storageRef = ref(
+                storage,
+                `comments/${postId}/${Date.now()}_${file.name}`,
+              );
+              const snapshot = await uploadBytes(storageRef, file);
+              attachmentUrl = await getDownloadURL(snapshot.ref);
+            }
+
+            await addDoc(collection(db, "posts", postId, "comments"), {
+              text: commentText,
+              author: "John Doe",
+              timestamp: serverTimestamp(),
+              attachmentUrl: attachmentUrl,
+            });
+            e.target.reset();
+            const label = e.target.querySelector(".attach-btn");
+            if (label) {
+              label.style.color = "";
+              label.style.backgroundColor = "";
+            }
+          } catch (error) {
+            console.error("Error adding comment:", error);
+            alert("Failed to post comment.");
+          }
+        }
+      });
+
+      // Handle file attachment visual feedback
+      feedContainer.addEventListener("change", (e) => {
+        if (e.target.name === "comment-file") {
+          const label = e.target.parentElement;
+          if (e.target.files.length > 0) {
+            label.style.color = "var(--primary-color)";
+            label.style.backgroundColor = "#e7f3ff";
+          } else {
+            label.style.color = "";
+            label.style.backgroundColor = "";
+          }
+        }
+      });
+    </script>
+  </body>
+</html>

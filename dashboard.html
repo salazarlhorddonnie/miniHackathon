@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard | BastaLime</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Navigation -->
+    <nav class="navbar-horizontal">
+      <div class="logo">M.I.S.T</div>
+      <ul class="nav-links">
+        <li><a href="home.html">Home</a></li>
+        <li><a href="#">About</a></li>
+        <li><a href="logIn.html" class="btn-logout">Log Out</a></li>
+      </ul>
+    </nav>
+
+    <nav class="navbar-vertical">
+      <ul>
+        <li>
+          <a href="dashboard.html">
+            <img src="dashboard.png" alt="Dashboard" class="icon" />
+            <span class="link-text">Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="profile.html">
+            <img src="User.png" alt="Profile" class="icon" />
+            <span class="link-text">Profile</span>
+          </a>
+        </li>
+        <li>
+          <a href="settings.html">
+            <img src="settings.png" alt="Settings" class="icon" />
+            <span class="link-text">Settings</span>
+          </a>
+        </li>
+        <li>
+          <a href="premium.html">
+            <img src="premium.png" alt="Premium" class="icon" />
+            <span class="link-text">Premium</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <main class="main-content">
+      <div class="dashboard-container">
+        <h2>Financial Overview</h2>
+
+        <div class="dashboard-grid">
+          <!-- Account Revenue Card -->
+          <div class="dashboard-card">
+            <h3>Account Revenue</h3>
+            <p class="amount">$12,340.00</p>
+            <span class="trend positive"> ▲ +5.2% from last month </span>
+          </div>
+
+          <!-- Credit Score Card -->
+          <div class="dashboard-card">
+            <h3>Credit Score</h3>
+            <div class="score-circle">
+              <span class="score">750</span>
+              <span class="label">Excellent</span>
+            </div>
+            <p
+              style="
+                margin-top: 15px;
+                color: var(--text-secondary);
+                font-size: 0.9rem;
+              "
+            >
+              Updated today
+            </p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

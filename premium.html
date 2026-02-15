@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Premium | BastaLime</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Navigation -->
+    <nav class="navbar-horizontal">
+      <div class="logo">M.I.S.T</div>
+      <ul class="nav-links">
+        <li><a href="home.html">Home</a></li>
+        <li><a href="#">About</a></li>
+        <li><a href="logIn.html" class="btn-logout">Log Out</a></li>
+      </ul>
+    </nav>
+
+    <nav class="navbar-vertical">
+      <ul>
+        <li>
+          <a href="dashboard.html">
+            <img src="dashboard.png" alt="Dashboard" class="icon" />
+            <span class="link-text">Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="profile.html">
+            <img src="User.png" alt="Profile" class="icon" />
+            <span class="link-text">Profile</span>
+          </a>
+        </li>
+        <li>
+          <a href="settings.html">
+            <img src="settings.png" alt="Settings" class="icon" />
+            <span class="link-text">Settings</span>
+          </a>
+        </li>
+        <li>
+          <a href="premium.html">
+            <img src="premium.png" alt="Premium" class="icon" />
+            <span class="link-text">Premium</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <main class="main-content">
+      <div class="premium-container">
+        <div class="premium-header">
+          <h2>Unlock Full Potential</h2>
+          <p>Get more out of BastaLime with our premium features.</p>
+        </div>
+
+        <div class="pricing-grid">
+          <!-- Free Tier -->
+          <div class="pricing-card">
+            <h3>Free</h3>
+            <div class="price">$0<span>/mo</span></div>
+            <ul class="benefit-list">
+              <li>✓ Basic Post Creation</li>
+              <li>✓ View Post Overviews</li>
+              <li>✓ Standard Support</li>
+              <li class="disabled">✗ Ad-free Experience</li>
+              <li class="disabled">✗ Detailed Analytics</li>
+              <li class="disabled">✗ Verified Badge</li>
+            </ul>
+            <button class="btn-plan current">Current Plan</button>
+          </div>
+
+          <!-- Premium Tier -->
+          <div class="pricing-card featured">
+            <div class="badge">RECOMMENDED</div>
+            <h3>Premium</h3>
+            <div class="price">$9.99<span>/mo</span></div>
+            <ul class="benefit-list">
+              <li>✓ Everything in Free</li>
+              <li>✓ <strong>Ad-free Experience</strong></li>
+              <li>✓ <strong>Full Post Details</strong> (No more summaries)</li>
+              <li>✓ <strong>Deep Dive Analytics</strong></li>
+              <li>✓ <strong>Verified Gold Badge</strong></li>
+            </ul>
+            <button class="btn-plan primary" onclick="upgradeToPremium()">
+              Upgrade Now
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      function upgradeToPremium() {
+        alert(
+          "Redirecting to payment gateway... (This is a sample interaction)",
+        );
+      }
+    </script>
+  </body>
+</html>

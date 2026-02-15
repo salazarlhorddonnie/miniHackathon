@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HomePage</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Navigation -->
+    <nav class="navbar-horizontal">
+      <div class="logo">M.I.S.T</div>
+      <ul class="nav-links">
+        <li><a href="home.html">Home</a></li>
+        <li><a href="#">About</a></li>
+        <li><a href="logIn.html" class="btn-logout">Log Out</a></li>
+      </ul>
+    </nav>
+
+    <nav class="navbar-vertical">
+      <ul>
+        <li>
+          <a href="dashboard.html">
+            <img src="dashboard.png" alt="Dashboard" class="icon" />
+            <span class="link-text">Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="profile.html">
+            <img src="User.png" alt="Profile" class="icon" />
+            <span class="link-text">Profile</span>
+          </a>
+        </li>
+        <li>
+          <a href="settings.html">
+            <img src="settings.png" alt="Settings" class="icon" />
+            <span class="link-text">Settings</span>
+          </a>
+        </li>
+        <li>
+          <a href="premium.html">
+            <img src="premium.png" alt="Premium" class="icon" />
+            <span class="link-text">Premium</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <main class="main-content">
+      <div class="news-feed" id="feed-container">
+        <!-- Posts will be loaded here from Firebase -->
+        <p style="text-align: center; color: #666">Loading posts...</p>
+      </div>
+
+      <!-- Ads Section -->
+      <div class="ads-section">
+        <div class="ad-card">
+          <h4>Sponsored</h4>
+          <img src="https://via.placeholder.com/300x250" alt="Ad" />
+        </div>
+        <div class="ad-card">
+          <h4>Suggested for you</h4>
+          <img src="https://via.placeholder.com/300x150" alt="Suggestion" />
+        </div>
+      </div>
+    </main>
+
+    <script>
+      function scrollToFAQ() {
+        document.getElementById("faq").scrollIntoView({ behavior: "smooth" });
+      }
+    </script>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+      import {
+        getStorage,
+        ref,
+        uploadBytes,
+        getDownloadURL,
+      } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
+      import {
+        getFirestore,
+        collection,
+        onSnapshot,
+        query,
+        orderBy,
+        collectionGroup,
+        addDoc,
+        serverTimestamp,
+        updateDoc,
+        increment,
+        doc,
+      } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+      // PASTE YOUR CONFIG HERE FROM STEP 1
+      const firebaseConfig = {
+        apiKey: "AIzaSyBHX9E7Lc3Am2oFhCGK1LutRVLFzw3wIKU",
+        authDomain: "mist-4b6e6.firebaseapp.com",
+        projectId: "mist-4b6e6",
+        storageBucket: "mist-4b6e6.firebasestorage.app",
+        messagingSenderId: "618247500500",
+        appId: "1:618247500500:web:4edef8fb18f106e3650141",
+        measurementId: "G-SXDDD42PRG",
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      const storage = getStorage(app);
+
+      const feedContainer = document.getElementById("feed-container");
+      let allCommentsByPost = {};
+      const expandedPosts = new Set();
+      // Track liked posts using localStorage
+      const likedPosts = new Set(
+        JSON.parse(localStorage.getItem("likedPosts") || "[]"),
+      );
+
+      function renderComments(postId, comments, container) {
+        // Update comment count on button
+        const postElement = container.closest(".post");
+        if (postElement) {
+          const count = comments ? comments.length : 0;
+          const commentBtn = postElement.querySelectorAll(
+            ".post-actions button",
+          )[1];
+          if (commentBtn) commentBtn.innerText = `Comment (${count})`;
+        }
+
+        container.innerHTML = "";
+        if (!comments || comments.length === 0) return;
+
+        const isExpanded = expandedPosts.has(postId);
+
+        if (isExpanded) {
+          comments.forEach((c) => {
+            const el = document.createElement("div");
+            el.classList.add("comment");
+            const attachment = c.attachmentUrl
+              ? `<br><img src="${c.attachmentUrl}" style="max-width: 200px; border-radius: 8px; margin-top: 5px;">`
+              : "";
+            el.innerHTML = `<strong>${c.author}</strong> <p>${c.text}</p>${attachment}`;
+            container.appendChild(el);
+          });
+
+          const hideBtn = document.createElement("div");
+          hideBtn.innerText = "Hide comments";
+          hideBtn.style.cssText =
+            "cursor: pointer; color: #666; font-size: 0.9rem; margin-top: 5px;";
+          hideBtn.onclick = () => {
+            expandedPosts.delete(postId);
+            renderComments(postId, comments, container);
+          };
+          container.appendChild(hideBtn);
+        } else {
+          // Preview mode: Show "View all" if multiple, and the last comment
+          if (comments.length > 1) {
+            const viewAllBtn = document.createElement("div");
+            viewAllBtn.innerText = `View all ${comments.length} comments`;
+            viewAllBtn.style.cssText =
+              "cursor: pointer; color: #666; font-size: 0.9rem; margin-bottom: 5px;";
+            viewAllBtn.onclick = () => {
+              expandedPosts.add(postId);
+              renderComments(postId, comments, container);
+            };
+            container.appendChild(viewAllBtn);
+          }
+
+          // Show the latest comment (last in the array since we order by asc)
+          const lastComment = comments[comments.length - 1];
+          const el = document.createElement("div");
+          el.classList.add("comment");
+          const attachment = lastComment.attachmentUrl
+            ? `<br><img src="${lastComment.attachmentUrl}" style="max-width: 200px; border-radius: 8px; margin-top: 5px;">`
+            : "";
+          el.innerHTML = `<strong>${lastComment.author}</strong> <p>${lastComment.text}</p>${attachment}`;
+          container.appendChild(el);
+        }
+      }
+
+      // Query posts ordered by timestamp (newest first)
+      const q = query(collection(db, "posts"), orderBy("timestamp", "desc"));
+
+      // Listen for real-time updates
+      onSnapshot(q, (snapshot) => {
+        if (snapshot.empty) {
+          feedContainer.innerHTML = `<p style="text-align: center; color: #666">No posts yet. Be the first!</p>`;
+          return;
+        }
+
+        let feedHTML = "";
+
+        snapshot.forEach((doc) => {
+          const post = doc.data();
+          const date = post.timestamp
+            ? new Date(post.timestamp.toDate()).toLocaleString()
+            : "Just now";
+
+          const isLiked = likedPosts.has(doc.id);
+          const likeBtnStyle = isLiked
+            ? "color: var(--primary-color); font-weight: 600;"
+            : "";
+
+          feedHTML += `
+            <article class="post" data-post-id="${doc.id}">
+              <div class="post-header">
+                <img src="https://via.placeholder.com/40" alt="User" class="profile-pic" />
+                <div class="user-info">
+                  <p class="user-name">${post.author}</p>
+                  <p class="post-timestamp">${date}</p>
+                </div>
+                
+                <!-- 3-Dot Menu -->
+                <div class="post-menu-container">
+                  <button class="menu-btn">⋮</button>
+                  <div class="menu-dropdown">
+                    <button class="menu-option" data-action="report">Report</button>
+                    <button class="menu-option" data-action="favorite">Add to favorite</button>
+                  </div>
+                </div>
+              </div>
+              <div class="post-body">
+                <p>${post.content}</p>
+              </div>
+              <div class="post-actions">
+                <button style="${likeBtnStyle}">Like (${post.likes || 0})</button>
+                <button>Comment</button>
+                <button>Share</button>
+              </div>
+              <div class="comments-container">
+                <!-- Comments will be loaded here -->
+              </div>
+              <form class="comment-form">
+                <label class="attach-btn" title="Attach a photo">
+                  <input type="file" name="comment-file" accept="image/*" hidden />
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                </label>
+                <input name="comment-text" placeholder="Write a comment..." />
+                <button type="submit">Post</button>
+              </form>
+            </article>
+          `;
+        });
+
+        feedContainer.innerHTML = feedHTML;
+
+        // Re-render comments for posts after feed update
+        document.querySelectorAll(".post").forEach((postElement) => {
+          const postId = postElement.dataset.postId;
+          const container = postElement.querySelector(".comments-container");
+          renderComments(postId, allCommentsByPost[postId], container);
+        });
+      });
+
+      // Listen for all comments in the 'comments' subcollections
+      onSnapshot(
+        query(collectionGroup(db, "comments"), orderBy("timestamp", "asc")),
+        (commentsSnapshot) => {
+          allCommentsByPost = {};
+          commentsSnapshot.forEach((doc) => {
+            // Ensure the comment belongs to a post subcollection
+            if (doc.ref.parent.parent) {
+              const postId = doc.ref.parent.parent.id;
+              if (!allCommentsByPost[postId]) allCommentsByPost[postId] = [];
+              allCommentsByPost[postId].push(doc.data());
+            }
+          });
+
+          document.querySelectorAll(".post").forEach((postElement) => {
+            const postId = postElement.dataset.postId;
+            const container = postElement.querySelector(".comments-container");
+            renderComments(postId, allCommentsByPost[postId], container);
+          });
+        },
+      );
+
+      // Use event delegation for submitting comments
+      feedContainer.addEventListener("submit", async (e) => {
+        if (e.target.matches(".comment-form")) {
+          e.preventDefault();
+          const postElement = e.target.closest(".post");
+          const postId = postElement.dataset.postId;
+          const commentInput = e.target.querySelector(
+            "input[name='comment-text']",
+          );
+          const fileInput = e.target.querySelector(
+            "input[name='comment-file']",
+          );
+          const commentText = commentInput.value;
+          const file = fileInput.files[0];
+
+          if (!commentText.trim() && !file) return; // Prevent empty comments (must have text or file)
+
+          // Expand the comments section to show the new comment
+          expandedPosts.add(postId);
+
+          try {
+            let attachmentUrl = null;
+
+            // Handle File Upload
+            if (file) {
+              if (file.size > 25 * 1024 * 1024) {
+                // 25MB limit
+                alert("File is too large. Maximum size is 25MB.");
+                return;
+              }
+              const storageRef = ref(
+                storage,
+                `comments/${postId}/${Date.now()}_${file.name}`,
+              );
+              const snapshot = await uploadBytes(storageRef, file);
+              attachmentUrl = await getDownloadURL(snapshot.ref);
+            }
+
+            await addDoc(collection(db, "posts", postId, "comments"), {
+              text: commentText,
+              author: "Jane Doe", // Hardcoded for now
+              timestamp: serverTimestamp(),
+              attachmentUrl: attachmentUrl,
+            });
+            e.target.reset();
+            // Reset visual feedback for file input
+            const label = e.target.querySelector(".attach-btn");
+            if (label) {
+              label.style.color = "";
+              label.style.backgroundColor = "";
+            }
+          } catch (error) {
+            console.error("Error adding comment:", error);
+            alert("Failed to post comment. Check the console for details.");
+          }
+        }
+      });
+
+      // Handle file attachment selection (Visual feedback)
+      feedContainer.addEventListener("change", (e) => {
+        if (e.target.name === "comment-file") {
+          const label = e.target.parentElement;
+          if (e.target.files.length > 0) {
+            label.style.color = "var(--primary-color)";
+            label.style.backgroundColor = "#e7f3ff";
+          } else {
+            label.style.color = "";
+            label.style.backgroundColor = "";
+          }
+        }
+      });
+
+      // Handle "Comment" button click to show all comments
+      feedContainer.addEventListener("click", (e) => {
+        if (
+          e.target.tagName === "BUTTON" &&
+          e.target.innerText.includes("Comment")
+        ) {
+          const postElement = e.target.closest(".post");
+          if (postElement) {
+            const postId = postElement.dataset.postId;
+            if (expandedPosts.has(postId)) {
+              expandedPosts.delete(postId);
+            } else {
+              expandedPosts.add(postId);
+              // Focus the input field
+              const input = postElement.querySelector(
+                "input[name='comment-text']",
+              );
+              if (input) input.focus();
+            }
+            const container = postElement.querySelector(".comments-container");
+            renderComments(postId, allCommentsByPost[postId], container);
+          }
+        }
+
+        // Handle "Like" button click
+        if (
+          e.target.tagName === "BUTTON" &&
+          e.target.innerText.includes("Like")
+        ) {
+          const postElement = e.target.closest(".post");
+          if (postElement) {
+            const postId = postElement.dataset.postId;
+            const postRef = doc(db, "posts", postId);
+            const isLiked = likedPosts.has(postId);
+            const adjustment = isLiked ? -1 : 1;
+
+            // Update local state immediately
+            if (isLiked) {
+              likedPosts.delete(postId);
+            } else {
+              likedPosts.add(postId);
+            }
+            localStorage.setItem("likedPosts", JSON.stringify([...likedPosts]));
+
+            // Atomically update the like count in Firestore
+            updateDoc(postRef, {
+              likes: increment(adjustment),
+            }).catch((error) => console.error("Error updating likes:", error));
+          }
+        }
+
+        // Handle Menu Button Click (3 dots)
+        if (e.target.classList.contains("menu-btn")) {
+          const dropdown = e.target.nextElementSibling;
+          // Close any other open menus first
+          document.querySelectorAll(".menu-dropdown.show").forEach((d) => {
+            if (d !== dropdown) d.classList.remove("show");
+          });
+          dropdown.classList.toggle("show");
+          e.stopPropagation(); // Prevent document click from closing it immediately
+        }
+
+        // Handle Menu Options (Report / Favorite)
+        if (e.target.classList.contains("menu-option")) {
+          const action = e.target.dataset.action;
+          const postElement = e.target.closest(".post");
+          const postId = postElement.dataset.postId;
+
+          if (action === "report") {
+            alert("Post has been reported.");
+          } else if (action === "favorite") {
+            alert("Added to favorites!");
+          }
+          e.target.closest(".menu-dropdown").classList.remove("show");
+        }
+      });
+
+      // Close menus when clicking anywhere else on the page
+      document.addEventListener("click", () => {
+        document.querySelectorAll(".menu-dropdown.show").forEach((d) => {
+          d.classList.remove("show");
+        });
+      });
+    </script>
+  </body>
+</html>
